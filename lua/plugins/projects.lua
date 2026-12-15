@@ -20,9 +20,6 @@ require('neovim-project').setup {
 vim.keymap.set({ 'n', 'x' }, '<leader>op', '<cmd>NeovimProjectDiscover<CR>', { desc = 'Open project' })
 vim.keymap.set('n', '<leader>oh', '<cmd>NeovimProjectHistory<CR>', { desc = 'Open recent project' })
 
--- Per-project ShaDa: jumplist, marks, registers, command/search history and
--- v:oldfiles are kept separately for each project, so <C-o> and recent files
--- never wander into other projects. Outside projects the default file is used.
 local function project_root(dir)
   local root = nil
   for _, pattern in ipairs(projects) do
@@ -69,8 +66,6 @@ vim.api.nvim_create_autocmd('DirChanged', {
     end
     vim.o.shadafile = file
 
-    -- :rshada! only overwrites what the new file contains, so drop the old
-    -- project's state first or it would leak into (and be saved with) this one.
     for _, win in ipairs(vim.api.nvim_list_wins()) do
       vim.api.nvim_win_call(win, function()
         vim.cmd.clearjumps()
@@ -86,5 +81,57 @@ vim.api.nvim_create_autocmd('DirChanged', {
     vim.v.oldfiles = {}
 
     pcall(vim.cmd, 'rshada!')
+  end,
+})
+
+-- Project server: every nvim started inside a project listens on a socket
+-- named after the project root, so tools started outside of nvim (lazygit via
+-- bin/nvim-project-edit) can hand files back to the instance that owns the
+-- project.
+local function server_path(dir)
+  dir = vim.uv.fs_realpath(dir) or dir
+  local key = vim.fs.root(dir, '.git') or project_root(dir) or dir
+  key = vim.uv.fs_realpath(key) or key
+  local base = vim.fn.stdpath 'state' .. '/servers'
+  vim.fn.mkdir(base, 'p')
+  return base .. '/' .. vim.fn.sha256(key):sub(1, 16) .. '.sock'
+end
+
+local project_server -- socket this instance currently serves, if any
+
+local function serve_project(dir)
+  local sock = server_path(dir)
+  if sock == project_server then
+    return
+  end
+  if project_server then
+    pcall(vim.fn.serverstop, project_server)
+    project_server = nil
+  end
+  local ok, chan = pcall(vim.fn.sockconnect, 'pipe', sock, { rpc = true })
+  if ok and chan > 0 then
+    vim.fn.chanclose(chan)
+    return
+  end
+  vim.fn.delete(sock)
+  if pcall(vim.fn.serverstart, sock) then
+    project_server = sock
+  end
+end
+
+vim.api.nvim_create_autocmd('VimEnter', {
+  group = group,
+  callback = function()
+    if vim.env.NVIM or #vim.api.nvim_list_uis() == 0 then
+      return
+    end
+    serve_project(vim.fn.getcwd())
+    vim.api.nvim_create_autocmd('DirChanged', {
+      group = group,
+      pattern = 'global',
+      callback = function()
+        serve_project(vim.v.event.cwd)
+      end,
+    })
   end,
 })
