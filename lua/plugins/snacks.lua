@@ -8,7 +8,7 @@ require('snacks').setup {
   input = { enabled = true },
   words = { enabled = true },
   indent = { enabled = true },
-  scroll = { enabled = true },
+  scroll = { enabled = false },
   explorer = { enabled = true },
   dashboard = { enabled = false },
   statuscolumn = { enabled = false },
