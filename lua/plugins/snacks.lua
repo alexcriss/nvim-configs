@@ -73,7 +73,7 @@ require('snacks').setup {
 local map = vim.keymap.set
 local picker = Snacks.picker
 
-map('n', '<leader><leader>', picker.smart, { desc = 'Smart find (buffers, recent, files)' })
+map('n', '<leader><leader>', picker.recent, { desc = 'Recent files' })
 map('n', '<leader>/', picker.files, { desc = 'Find files' })
 map('n', '<leader>sg', picker.grep, { desc = 'Grep project' })
 map({ 'n', 'x' }, '<leader>sw', picker.grep_word, { desc = 'Grep word / selection' })
