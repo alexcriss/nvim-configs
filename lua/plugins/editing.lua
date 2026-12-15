@@ -2,7 +2,12 @@ require('mini.icons').setup()
 MiniIcons.mock_nvim_web_devicons()
 MiniIcons.tweak_lsp_kind 'prepend'
 require('mini.ai').setup { n_lines = 500 }
-require('mini.pairs').setup()
+local hipatterns = require 'mini.hipatterns'
+hipatterns.setup {
+  highlighters = {
+    hex_color = hipatterns.gen_highlighter.hex_color(),
+  },
+}
 local before_gap = '[^\\][%s%)%]%},;]'
 require('mini.pairs').setup {
   mappings = {
