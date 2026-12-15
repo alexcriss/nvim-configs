@@ -1,0 +1,34 @@
+#!/bin/sh
+# Open FILE (optionally at LINE) in the nvim instance that serves the current
+# project, or start a fresh nvim when none is running. Meant for lazygit's
+# os.edit / os.editAtLine; the server side lives in lua/plugins/projects.lua.
+#
+# usage: nvim-project-edit FILE [LINE]
+set -eu
+
+file=$1
+line=${2:-}
+abs=$(cd "$(dirname "$file")" && pwd -P)/$(basename "$file")
+
+# Inside an nvim terminal, that nvim is the one to use.
+sock=${NVIM:-}
+if [ -z "$sock" ]; then
+  root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
+  if command -v sha256sum >/dev/null 2>&1; then
+    hash=$(printf %s "$root" | sha256sum)
+  else
+    hash=$(printf %s "$root" | shasum -a 256)
+  fi
+  hash=$(printf %s "$hash" | cut -c1-16)
+  sock="${XDG_STATE_HOME:-$HOME/.local/state}/nvim/servers/$hash.sock"
+fi
+
+if [ -S "$sock" ]; then
+  escaped=$(printf %s "$abs" | sed "s/'/''/g")
+  if nvim --server "$sock" --remote-expr \
+    "execute('drop ${line:++$line }' . fnameescape('$escaped'))" >/dev/null 2>&1; then
+    exit 0
+  fi
+fi
+
+exec nvim ${line:++$line} -- "$file"
