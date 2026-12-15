@@ -12,6 +12,16 @@ require('snacks').setup {
   explorer = { enabled = true },
   dashboard = { enabled = false },
   statuscolumn = { enabled = false },
+  gitbrowse = {
+    url_patterns = {
+      ['github%.a8c%.com'] = {
+        branch = '/tree/{branch}',
+        file = '/blob/{branch}/{file}#L{line_start}-L{line_end}',
+        permalink = '/blob/{commit}/{file}#L{line_start}-L{line_end}',
+        commit = '/commit/{commit}',
+      },
+    },
+  },
   picker = {
     enabled = true,
     actions = {
