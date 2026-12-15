@@ -42,7 +42,7 @@ local languages = {
 
 ts.install(languages)
 
-local no_indent = { ruby = true, php = true, perl = true }
+local no_indent = { ruby = true, php = true, perl = true, rust = true }
 
 vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('treesitter-start', { clear = true }),
