@@ -58,6 +58,7 @@ require('snacks').setup {
     sources = {
       files = { hidden = true },
       explorer = { hidden = true },
+      lsp_symbols = { filter = { rust = true } },
       grep = bottom,
       grep_word = bottom,
       grep_buffers = bottom,
