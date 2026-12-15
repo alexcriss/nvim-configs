@@ -3,6 +3,14 @@ MiniIcons.mock_nvim_web_devicons()
 MiniIcons.tweak_lsp_kind 'prepend'
 require('mini.ai').setup { n_lines = 500 }
 require('mini.pairs').setup()
+local before_gap = '[^\\][%s%)%]%},;]'
+require('mini.pairs').setup {
+  mappings = {
+    ['('] = { action = 'open', pair = '()', neigh_pattern = before_gap },
+    ['['] = { action = 'open', pair = '[]', neigh_pattern = before_gap },
+    ['{'] = { action = 'open', pair = '{}', neigh_pattern = before_gap },
+  },
+}
 local function statusline_sections()
   local S = MiniStatusline
   return {
