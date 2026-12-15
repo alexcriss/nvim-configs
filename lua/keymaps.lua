@@ -22,10 +22,20 @@ for _, key in ipairs { 'c', 'C', 's', 'S' } do
 end
 
 map('i', '<Tab>', function()
-  return vim.fn.pumvisible() == 1 and '<C-n>' or '<Tab>'
+  if vim.fn.pumvisible() == 1 then
+    return '<C-n>'
+  elseif vim.snippet.active { direction = 1 } then
+    return '<Cmd>lua vim.snippet.jump(1)<CR>'
+  end
+  return '<Tab>'
 end, { expr = true })
 map('i', '<S-Tab>', function()
-  return vim.fn.pumvisible() == 1 and '<C-p>' or '<S-Tab>'
+  if vim.fn.pumvisible() == 1 then
+    return '<C-p>'
+  elseif vim.snippet.active { direction = -1 } then
+    return '<Cmd>lua vim.snippet.jump(-1)<CR>'
+  end
+  return '<S-Tab>'
 end, { expr = true })
 map('i', '<C-Space>', function()
   vim.lsp.completion.get()
