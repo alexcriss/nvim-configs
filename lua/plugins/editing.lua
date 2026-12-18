@@ -81,7 +81,6 @@ require('which-key').setup {
     { '<leader>d', group = 'Debug' },
     { '<leader>g', group = 'Git' },
     { '<leader>h', group = 'Git hunk', mode = { 'n', 'v' } },
-    { '<leader>m', group = 'Multicursor', mode = { 'n', 'x' } },
     { '<leader>o', group = 'Open' },
     { '<leader>r', group = 'Rename' },
     { '<leader>s', group = 'Search' },
@@ -92,41 +91,6 @@ require('which-key').setup {
 }
 
 require('guess-indent').setup {}
-
-local mc = require 'multicursor-nvim'
-mc.setup()
-local set = vim.keymap.set
-set({ 'n', 'x' }, '<C-n>', function()
-  mc.matchAddCursor(1)
-end, { desc = 'Add cursor at next match' })
-set({ 'n', 'x' }, '<C-Up>', function()
-  mc.lineAddCursor(-1)
-end, { desc = 'Add cursor above' })
-set({ 'n', 'x' }, '<C-Down>', function()
-  mc.lineAddCursor(1)
-end, { desc = 'Add cursor below' })
-set({ 'n', 'x' }, '<leader>ma', mc.matchAllAddCursors, { desc = 'Cursor at every match' })
-set({ 'n', 'x' }, '<leader>mm', mc.operator, { desc = 'Cursor at matches in range (operator)' })
-set({ 'n', 'x' }, 'ga', mc.addCursorOperator, { desc = 'Cursor on every line of motion' })
-set('n', '<C-LeftMouse>', mc.handleMouse)
-set('n', '<C-LeftDrag>', mc.handleMouseDrag)
-set('n', '<C-LeftRelease>', mc.handleMouseRelease)
-set({ 'n', 'x' }, '<C-q>', mc.toggleCursor, { desc = 'Pause / resume cursors' })
-mc.addKeymapLayer(function(layer)
-  layer({ 'n', 'x' }, 'q', function()
-    mc.matchSkipCursor(1)
-  end)
-  layer({ 'n', 'x' }, 'Q', mc.deleteCursor)
-  layer({ 'n', 'x' }, '<Left>', mc.prevCursor)
-  layer({ 'n', 'x' }, '<Right>', mc.nextCursor)
-  layer('n', '<Esc>', function()
-    if not mc.cursorsEnabled() then
-      mc.enableCursors()
-    else
-      mc.clearCursors()
-    end
-  end)
-end)
 
 require('oil').setup {}
 vim.keymap.set('n', '-', '<cmd>Oil<CR>', { desc = 'Edit parent directory' })

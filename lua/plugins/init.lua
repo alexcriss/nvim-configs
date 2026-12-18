@@ -19,7 +19,6 @@ vim.pack.add({
   gh 'stevearc/quicker.nvim',
   gh 'stevearc/oil.nvim',
   gh 'nmac427/guess-indent.nvim',
-  { src = gh 'jake-stewart/multicursor.nvim', version = '1.0' },
   gh 'Shatur/neovim-session-manager',
   gh 'coffebar/neovim-project',
   gh 'mfussenegger/nvim-dap',
