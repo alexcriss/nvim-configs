@@ -4,6 +4,7 @@ end
 
 vim.pack.add({
   gh 'Mofiqul/dracula.nvim',
+  gh 'ellisonleao/gruvbox.nvim',
   gh 'nvim-lua/plenary.nvim',
   gh 'folke/snacks.nvim',
   gh 'nvim-mini/mini.nvim',
@@ -39,7 +40,7 @@ vim.cmd.packadd 'nvim.undotree'
 vim.cmd.packadd 'nvim.difftool'
 vim.cmd.packadd 'cfilter'
 
-vim.cmd.colorscheme 'dracula'
+vim.cmd.colorscheme 'gruvbox'
 
 require 'plugins.snacks'
 require 'plugins.treesitter'
