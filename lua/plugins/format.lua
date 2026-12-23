@@ -3,12 +3,12 @@ local formatters_by_ft = {
   typescript = { 'prettier', 'eslint_d', stop_after_first = true },
   go = { 'goimports' },
 }
-if not vim.env.SSH_TTY then
+if not vim.env.SSH_CONNECTION then
   formatters_by_ft.lua = { 'stylua' }
 end
 
 local never_lsp_format = { sh = true, json = true, jsonc = true, yaml = true }
-if vim.env.SSH_TTY then
+if vim.env.SSH_CONNECTION then
   never_lsp_format = { c = true, cpp = true, sh = true, json = true, jsonc = true, lua = true, php = true }
 end
 

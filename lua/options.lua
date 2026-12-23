@@ -76,7 +76,7 @@ o.sessionoptions = o.sessionoptions .. ',globals'
 
 vim.schedule(function()
   o.clipboard = 'unnamedplus'
-  if vim.env.SSH_TTY then
+  if vim.env.SSH_CONNECTION then
     local osc52 = require 'vim.ui.clipboard.osc52'
     local function paste()
       return { vim.split(vim.fn.getreg '', '\n'), vim.fn.getregtype '' }
