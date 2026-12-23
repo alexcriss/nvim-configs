@@ -44,6 +44,20 @@ vim.api.nvim_create_autocmd('ColorScheme', {
   end,
 })
 
+-- No italics, whatever the theme: strip the attribute from every highlight
+-- group after a colorscheme loads (and once at startup for plugin groups).
+vim.api.nvim_create_autocmd({ 'ColorScheme', 'VimEnter' }, {
+  group = vim.api.nvim_create_augroup('no-italics', { clear = true }),
+  callback = function()
+    for name, def in pairs(vim.api.nvim_get_hl(0, {})) do
+      if def.italic then
+        def.italic = false
+        vim.api.nvim_set_hl(0, name, def)
+      end
+    end
+  end,
+})
+
 -- Buffers loaded while events were suppressed (session restore, picker previews)
 -- never get a filetype, so LSP and treesitter never start for them.
 vim.api.nvim_create_autocmd('BufEnter', {
