@@ -14,6 +14,7 @@ local languages = {
   'gitignore',
   'go',
   'gomod',
+  'gotmpl',
   'gosum',
   'gowork',
   'hcl',
@@ -25,6 +26,7 @@ local languages = {
   'make',
   'markdown',
   'markdown_inline',
+  'nginx',
   'perl',
   'php',
   'python',
@@ -41,6 +43,27 @@ local languages = {
 }
 
 ts.install(languages)
+
+-- Go templates wrapping another language: foo.yaml.tmpl, foo.conf.tmpl, ...
+-- The buffer is parsed as gotmpl and the text between actions is injected as
+-- the host language (after/queries/gotmpl/injections.scm).
+local tmpl_hosts = { yaml = 'yaml', yml = 'yaml', conf = 'nginx', json = 'json', toml = 'toml', sh = 'bash' }
+
+vim.filetype.add {
+  pattern = {
+    ['.*%.(%w+)%.tmpl'] = function(_, _, ext)
+      return tmpl_hosts[ext] and 'gotmpl' or nil
+    end,
+  },
+}
+
+vim.treesitter.query.add_directive('inject-tmpl-host!', function(_, _, source, _, metadata)
+  if type(source) ~= 'number' then
+    return
+  end
+  local ext = vim.api.nvim_buf_get_name(source):match '%.(%w+)%.tmpl$'
+  metadata['injection.language'] = tmpl_hosts[ext]
+end, { force = true })
 
 local no_indent = { ruby = true, php = true, perl = true, rust = true }
 
