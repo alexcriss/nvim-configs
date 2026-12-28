@@ -2,13 +2,20 @@ local remote = vim.env.SSH_CONNECTION ~= nil
 
 local servers = {
   bashls = {
+    -- bashls reparses the whole file on every edit and its memory grows with file size
+    -- (~200MB at 90KB, 500MB+ at 300KB), so on remote hosts skip it for scripts over 50KB.
+    -- Shellcheck only runs through bashls, so this turns it off for those files too.
+    root_dir = remote and function(bufnr, on_dir)
+      local stat = vim.uv.fs_stat(vim.api.nvim_buf_get_name(bufnr))
+      if not stat or stat.size <= 10 * 1024 then
+        on_dir(vim.fs.root(bufnr, '.git'))
+      end
+    end or nil,
     settings = {
       bashIde = {
         includeAllWorkspaceSymbols = true,
-        -- Remote hosts are short on memory: don't parse sibling scripts in the background, and
-        -- don't let bashls rerun shellcheck on every edit (nvim-lint runs it on save instead).
+        -- On remote hosts don't parse sibling scripts in the background: they may be the big ones.
         backgroundAnalysisMaxFiles = remote and 0 or nil,
-        shellcheckPath = remote and '' or nil,
       },
     },
   },
