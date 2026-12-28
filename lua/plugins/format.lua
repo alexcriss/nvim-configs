@@ -36,9 +36,19 @@ lint.linters_by_ft = {
   javascript = { 'eslint_d' },
   typescript = { 'eslint_d' },
 }
+-- On remote hosts bashls has shellcheck turned off (see lsp.lua); run it here, on save only.
+local on_save_only = {}
+if vim.env.SSH_CONNECTION then
+  lint.linters_by_ft.sh = { 'shellcheck' }
+  lint.linters_by_ft.bash = { 'shellcheck' }
+  on_save_only = { sh = true, bash = true }
+end
 vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
   group = vim.api.nvim_create_augroup('lint', { clear = true }),
-  callback = function()
+  callback = function(ev)
+    if on_save_only[vim.bo[ev.buf].filetype] and ev.event ~= 'BufWritePost' then
+      return
+    end
     lint.try_lint()
   end,
 })

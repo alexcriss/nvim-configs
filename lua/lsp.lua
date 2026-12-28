@@ -1,5 +1,17 @@
+local remote = vim.env.SSH_CONNECTION ~= nil
+
 local servers = {
-  bashls = { settings = { includeAllWorkspaceSymbols = true } },
+  bashls = {
+    settings = {
+      bashIde = {
+        includeAllWorkspaceSymbols = true,
+        -- Remote hosts are short on memory: don't parse sibling scripts in the background, and
+        -- don't let bashls rerun shellcheck on every edit (nvim-lint runs it on save instead).
+        backgroundAnalysisMaxFiles = remote and 0 or nil,
+        shellcheckPath = remote and '' or nil,
+      },
+    },
+  },
   clangd = {},
   gopls = {},
   intelephense = {
