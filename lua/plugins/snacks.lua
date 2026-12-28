@@ -50,6 +50,21 @@ require('snacks').setup {
           end
         end)
       end,
+      -- History of the file / directory under the cursor in the explorer
+      explorer_git_log = function(_, item)
+        if not item then
+          return
+        end
+        local path = Snacks.picker.util.path(item)
+        Snacks.picker.git_log_file {
+          title = 'Git log: ' .. vim.fn.fnamemodify(path, ':~:.'),
+          -- git_log_file reads its path from the current buffer, so point it at the explorer item
+          finder = function(opts, ctx)
+            ctx.filter.current_buf = vim.fn.bufadd(path)
+            return require('snacks.picker.source.git').log(opts, ctx)
+          end,
+        }
+      end,
     },
     win = {
       input = { keys = { ['<C-y>'] = { 'copy_path', mode = { 'n', 'i' } } } },
@@ -57,7 +72,10 @@ require('snacks').setup {
     },
     sources = {
       files = { hidden = true },
-      explorer = { hidden = true },
+      explorer = {
+        hidden = true,
+        win = { list = { keys = { ['L'] = 'explorer_git_log' } } },
+      },
       lsp_symbols = { filter = { rust = true } },
       grep = bottom,
       grep_word = bottom,
@@ -123,13 +141,10 @@ end, { desc = 'Yank git link' })
 map({ 'n', 'x' }, '<leader>gY', function()
   Snacks.gitbrowse()
 end, { desc = 'Open git link in browser' })
-map('n', '<leader>gg', function()
-  Snacks.lazygit()
-end, { desc = 'Lazygit' })
 map('n', '<leader>gl', picker.git_log, { desc = 'Git log' })
 map('n', '<leader>gL', picker.git_log_file, { desc = 'Git log (file)' })
 map('n', '<leader>gs', picker.git_status, { desc = 'Git status' })
-map('n', '<leader>gb', picker.git_branches, { desc = 'Git branches' })
+map('n', '<leader>gb', picker.git_log_line, { desc = 'Git blame line (log)' })
 
 map('n', '<leader>n', function()
   Snacks.notifier.show_history()

@@ -47,7 +47,7 @@ require('gitsigns').setup {
     map('n', '<leader>hS', gs.stage_buffer, 'Stage buffer')
     map('n', '<leader>hR', gs.reset_buffer, 'Reset buffer')
     map('n', '<leader>hp', gs.preview_hunk, 'Preview hunk')
-    map('n', '<leader>hb', gs.blame_line, 'Blame line')
+    map('n', '<leader>gB', gs.blame, 'Git blame file')
     map('n', '<leader>hd', gs.diffthis, 'Diff against index')
     map('n', '<leader>hD', function()
       gs.diffthis '@'
