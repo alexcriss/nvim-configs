@@ -132,3 +132,12 @@ end, { desc = 'Toggle quickfix' })
 vim.keymap.set('n', '<leader>l', function()
   require('quicker').toggle { loclist = true }
 end, { desc = 'Toggle loclist' })
+
+-- Scrollbar on the right edge with diagnostic, git change and search match positions; click a mark to jump to it
+local diagnostic_mark = { text = { '█' } }
+require('scrollbar').setup {
+  providers = { cursor = false, search = true, marks = false, treesitter = false, diagnostic = true, gitsigns = true },
+  exclude = { filetypes = { snacks_picker_list = true, snacks_picker_preview = true } },
+  marks = { Error = diagnostic_mark, Warn = diagnostic_mark, Info = diagnostic_mark, Hint = diagnostic_mark },
+  scrollbar = { thumb = { blend = 0 } },
+}

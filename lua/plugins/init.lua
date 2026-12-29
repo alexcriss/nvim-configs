@@ -16,6 +16,7 @@ vim.pack.add({
   gh 'mfussenegger/nvim-lint',
   gh 'folke/which-key.nvim',
   gh 'lewis6991/gitsigns.nvim',
+  gh 'petertriho/nvim-scrollbar',
   gh 'MagicDuck/grug-far.nvim',
   gh 'stevearc/quicker.nvim',
   gh 'stevearc/oil.nvim',
